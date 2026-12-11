@@ -2513,8 +2513,15 @@ function capital(R){
     const src = h.eq && h.loan ? "Equity and construction loan" : h.eq ? "Equity" : "Construction loan";
     return `<button type="button" class="dh__bar${broken ? " is-broken" : ""}" data-r="rise" style="--rd:${120 + i * 60}ms;--h:${hgt.toFixed(4)}" data-tip="<b>Draw ${h.n}${h.n === 1 ? " at closing" : ""}</b>${esc(h.month)} · $${v.toFixed(2)}M<br>${src}" aria-label="Draw ${h.n}, ${esc(h.month)}, $${v.toFixed(2)} million, ${src}">${segs.join("")}${broken ? `<span class="dh__cap">$${v.toFixed(1)}M at closing</span>` : ""}</button>`;
   }).join("");
+  /* Legend swatches use the same classes as the bars, so they always match the chart
+     (the feed's own colors can't know the newest draw's loan is drawn dark) */
+  const fundSwatch = f => {
+    if (hasH && /loan/i.test(f.label)) return `<i class="seg-now"></i>`;
+    if (hasH && /equity/i.test(f.label)) return `<i class="seg-eq"></i>`;
+    return f.color ? `<i style="background:${f.color}"></i>` : "<i></i>";
+  };
   const n = (D.history || []).length;
-  const xl = !hasH ? "" : Object.entries(D.axis || autoAxis(D.history)).map(([k, l]) => `<span style="left:${(+k === 1 ? 0 : +k === n ? 100 : (+k - .5) / n * 100).toFixed(2)}%">${esc(l)}</span>`).join("");
+  const xl =!hasH ? "" : Object.entries(D.axis || autoAxis(D.history)).map(([k, l]) => `<span style="left:${(+k === 1 ? 0 : +k === n ? 100 : (+k - .5) / n * 100).toFixed(2)}%">${esc(l)}</span>`).join("");
   const capRow = (r, tot) => {
     const p = r.spent / r.budget, pw = Math.min(1, p);
     return `<div class="cap__row${tot ? " cap__row--tot" : ""}"><dt>${esc(r.label)}</dt><span class="cap__track"><i data-r="grow" style="--p:${pw.toFixed(4)}"></i></span><dd><b ${cnt(mny(r.spent))}>${mny(r.spent)}</b> of ${mny(r.budget)}<small>${Math.floor(p * 100 + 1e-9)}% invested</small></dd></div>`;
@@ -2539,7 +2546,7 @@ function capital(R){
           </div>
           <div class="dh__x">${xl}</div>
           <p class="src-note" style="margin-top:6px">Each bar is one draw. Draw ${D.number} is the dark bar. Hover a bar for its amount.</p>` : `<h3 class="h3">Funding to date</h3>`}
-          <dl class="dr__fund">${D.funding.map(f => `<div>${f.color ? `<i style="background:${f.color}"></i>` : "<i></i>"}<dt>${esc(f.label)}</dt><dd ${cnt(f.value)}>${esc(f.value)}</dd></div>`).join("")}</dl>
+          <dl class="dr__fund">${D.funding.map(f => `<div>${fundSwatch(f)}<dt>${esc(f.label)}</dt><dd ${cnt(f.value)}>${esc(f.value)}</dd></div>`).join("")}</dl>
           ${L ? `<button type="button" class="btn btn--blue" data-ctc aria-haspopup="dialog">Open the ${L.draw ? `Draw ${esc(L.draw)} workbook` : "cost-to-complete workbook"}</button>` : D.workbook ? `<a class="btn btn--blue" href="${esc(D.workbook)}" target="_blank" rel="noopener">Open the Draw ${D.number} workbook</a>` : ""}
         </div>
       </div>
